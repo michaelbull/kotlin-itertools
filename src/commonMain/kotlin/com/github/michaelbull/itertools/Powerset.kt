@@ -28,18 +28,41 @@ public fun <T> List<T>.powerset(): Sequence<List<T>> {
     return if (isEmpty()) {
         EmptyCombination
     } else {
-        sequence {
-            yield(emptyList())
+        Sequence {
+            val indices = IntArray(size)
+            var k = 0
 
-            for (k in 1..size) {
-                val indices = IntArray(k) { it }
-
-                yield(combination(indices, k))
-
-                while (advanceCombination(indices, k - 1, k)) {
-                    yield(combination(indices, k))
-                }
-            }
+            advancingIterator(
+                advance = { advanceCombination(indices, k - 1, k) || indices.startCombination(++k) },
+                current = { subset(indices, k) },
+            )
         }
+    }
+}
+
+/**
+ * Sets the first [k] of these indices to the first combination of [k] elements, and returns whether there are as many
+ * as [k] indices to set.
+ */
+private fun IntArray.startCombination(k: Int): Boolean {
+    return if (k <= size) {
+        for (index in 0..<k) {
+            this[index] = index
+        }
+
+        true
+    } else {
+        false
+    }
+}
+
+/**
+ * Returns the subset of the [k] elements of this list at the given [indices].
+ */
+private fun <T> List<T>.subset(indices: IntArray, k: Int): List<T> {
+    return if (k > 0) {
+        combination(indices, k)
+    } else {
+        emptyList()
     }
 }

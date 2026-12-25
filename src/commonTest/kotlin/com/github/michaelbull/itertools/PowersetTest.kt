@@ -77,4 +77,17 @@ class PowersetTest {
         val actual = "ABCD".toList().powerset().toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `powerset starts from the first subset on every iteration`() {
+        val subsets = "AB".toList().powerset()
+
+        val expected = listOf(
+            listOf(emptyList(), listOf('A')),
+            listOf(emptyList(), listOf('A')),
+        )
+
+        val actual = List(2) { subsets.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
