@@ -46,7 +46,7 @@ jobs:
           advanced-security: false
 
       - name: Build with Gradle Wrapper
-        run: ./gradlew ${{ matrix.tasks }}
+        run: ./gradlew --no-daemon ${{ matrix.tasks }}
 
   publish:
     name: Publish on ${{ matrix.os }}
@@ -96,7 +96,7 @@ jobs:
         uses: $/.github/actions/setup
 
       - name: Publish with Gradle Wrapper
-        run: ./gradlew ${{ matrix.tasks }}
+        run: ./gradlew --no-daemon ${{ matrix.tasks }}
         env:
           ORG_GRADLE_PROJECT_mavenCentralUsername: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
           ORG_GRADLE_PROJECT_mavenCentralPassword: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
