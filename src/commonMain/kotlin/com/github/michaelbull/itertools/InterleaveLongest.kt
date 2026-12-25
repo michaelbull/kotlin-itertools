@@ -84,18 +84,41 @@ public fun <T, C : MutableCollection<in T>> Iterable<T>.interleaveLongestTo(dest
  * - Rust [itertools::interleave](https://docs.rs/itertools/latest/itertools/trait.Itertools.html#method.interleave) (default behaviour)
  */
 public fun <T> Sequence<T>.interleaveLongest(other: Sequence<T>): Sequence<T> {
-    return sequence {
-        val a = this@interleaveLongest.iterator()
-        val b = other.iterator()
+    return Sequence { InterleaveLongestIterator(iterator(), other.iterator()) }
+}
 
-        while (a.hasNext() || b.hasNext()) {
-            if (a.hasNext()) {
-                yield(a.next())
+/**
+ * Iterates over [first] and [second] in turn, starting with [first], until neither has an element. When one of them
+ * has no element, every element comes from the other.
+ */
+private class InterleaveLongestIterator<T>(
+    first: Iterator<T>,
+    second: Iterator<T>,
+) : Iterator<T> {
+
+    /**
+     * The iterator whose turn it is, which gives the next element if it has one.
+     */
+    private var current = first
+    private var other = second
+
+    override fun hasNext(): Boolean {
+        return current.hasNext() || other.hasNext()
+    }
+
+    override fun next(): T {
+        return if (current.hasNext()) {
+            val element = current.next()
+
+            current = other.also {
+                other = current
             }
 
-            if (b.hasNext()) {
-                yield(b.next())
-            }
+            element
+        } else if (other.hasNext()) {
+            other.next()
+        } else {
+            throw NoSuchElementException()
         }
     }
 }

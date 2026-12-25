@@ -178,4 +178,63 @@ class InterleaveTest {
             iterator.next()
         }
     }
+
+    @Test
+    fun `interleaveLongest sequences of equal length`() {
+        val expected = listOf(1, 2, 3, 4, 5, 6)
+        val actual = sequenceOf(1, 3, 5).interleaveLongest(sequenceOf(2, 4, 6)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences continues past shorter first`() {
+        val expected = listOf(1, 2, 4, 6)
+        val actual = sequenceOf(1).interleaveLongest(sequenceOf(2, 4, 6)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences with empty first returns second`() {
+        val expected = listOf(1, 2)
+        val actual = emptySequence<Int>().interleaveLongest(sequenceOf(1, 2)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences with empty second returns first`() {
+        val expected = listOf(1, 2)
+        val actual = sequenceOf(1, 2).interleaveLongest(emptySequence()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences starts from the first element on every iteration`() {
+        val interleaved = sequenceOf(1, 3).interleaveLongest(sequenceOf(2, 4))
+
+        val expected = listOf(
+            listOf(1, 2, 3),
+            listOf(1, 2, 3),
+        )
+
+        val actual = List(2) { interleaved.take(3).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences returns elements when hasNext is not called`() {
+        val iterator = sequenceOf(1, 3, 5).interleaveLongest(sequenceOf(2)).iterator()
+
+        val expected = listOf(1, 2, 3, 5)
+        val actual = List(4) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleaveLongest sequences both empty throws when next is called`() {
+        val iterator = emptySequence<Int>().interleaveLongest(emptySequence()).iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            iterator.next()
+        }
+    }
 }
