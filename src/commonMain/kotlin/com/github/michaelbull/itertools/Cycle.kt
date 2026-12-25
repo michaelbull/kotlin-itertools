@@ -62,17 +62,21 @@ public fun <T> Iterable<T>.cycle(): Sequence<T> {
  * - Swift [cycled(times:)](https://github.com/apple/swift-algorithms/blob/main/Guides/Cycle.md)
  */
 public fun <T> Iterable<T>.cycle(times: Int): Sequence<T> {
-    return sequence {
-        var remaining = times
+    return if (times <= 0) {
+        emptySequence()
+    } else {
+        sequence {
+            var remaining = times
 
-        while (remaining > 0) {
-            val iterator = this@cycle.iterator()
+            while (remaining > 0) {
+                val iterator = this@cycle.iterator()
 
-            if (iterator.hasNext()) {
-                yieldAll(iterator)
-                remaining--
-            } else {
-                remaining = 0
+                if (iterator.hasNext()) {
+                    yieldAll(iterator)
+                    remaining--
+                } else {
+                    remaining = 0
+                }
             }
         }
     }
