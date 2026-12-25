@@ -22,13 +22,7 @@ public val EmptyProduct: Sequence<List<Nothing>> = sequenceOf(emptyList())
  * - Rust [Itertools::cartesian_product](https://docs.rs/itertools/latest/itertools/trait.Itertools.html#method.cartesian_product)
  */
 public infix fun <A, B> Iterable<A>.product(other: Iterable<B>): Sequence<Pair<A, B>> {
-    return sequence {
-        for (a in this@product) {
-            for (b in other) {
-                yield(Pair(a, b))
-            }
-        }
-    }
+    return Sequence { productIterator(iterator(), other, ::Pair) }
 }
 
 /**
@@ -74,13 +68,11 @@ public fun <A, B> Pair<Iterable<A>, Iterable<B>>.product(): Sequence<Pair<A, B>>
  * - Rust [Itertools::cartesian_product](https://docs.rs/itertools/latest/itertools/trait.Itertools.html#method.cartesian_product)
  */
 public fun <A, B, C> Iterable<A>.product(first: Iterable<B>, second: Iterable<C>): Sequence<Triple<A, B, C>> {
-    return sequence {
-        for (a in this@product) {
-            for (b in first) {
-                for (c in second) {
-                    yield(Triple(a, b, c))
-                }
-            }
+    return Sequence {
+        val pairs = productIterator(iterator(), first, ::Pair)
+
+        productIterator(pairs, second) { [a, b], c ->
+            Triple(a, b, c)
         }
     }
 }
@@ -158,6 +150,54 @@ public fun <T> List<List<T>>.product(): Sequence<List<T>> {
                 advance = { advance(indices, indices.lastIndex) },
                 current = { product(indices) },
             )
+        }
+    }
+}
+
+/**
+ * Returns an [Iterator] that iterates over [other] once for each element of [iterator], and returns the [transform]
+ * of that element with each element of [other].
+ */
+private inline fun <A, B, V> productIterator(
+    iterator: Iterator<A>,
+    other: Iterable<B>,
+    crossinline transform: (A, B) -> V,
+): Iterator<V> {
+    return object : Iterator<V> {
+
+        private var element: A? = null
+        private var pass: Iterator<B> = emptyList<B>().iterator()
+
+        override fun hasNext(): Boolean {
+            return pass.hasNext() || startPass()
+        }
+
+        override fun next(): V {
+            return if (hasNext()) {
+                @Suppress("UNCHECKED_CAST")
+                transform(element as A, pass.next())
+            } else {
+                throw NoSuchElementException()
+            }
+        }
+
+        /**
+         * Moves to the next element of [iterator] whose pass over [other] has an element, and returns whether there
+         * is one.
+         */
+        private tailrec fun startPass(): Boolean {
+            return if (iterator.hasNext()) {
+                element = iterator.next()
+                pass = other.iterator()
+
+                if (pass.hasNext()) {
+                    true
+                } else {
+                    startPass()
+                }
+            } else {
+                false
+            }
         }
     }
 }

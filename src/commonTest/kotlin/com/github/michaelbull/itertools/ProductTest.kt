@@ -2,6 +2,7 @@ package com.github.michaelbull.itertools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class ProductTest {
 
@@ -110,6 +111,128 @@ class ProductTest {
         )
 
         val actual = List(2) { products.take(2).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 2 iterables returns pairs in order`() {
+        val expected = listOf(
+            'A' to 1,
+            'A' to 2,
+            'A' to 3,
+            'B' to 1,
+            'B' to 2,
+            'B' to 3,
+        )
+
+        val actual = "AB".toList().product(listOf(1, 2, 3)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of empty iterable with iterable returns empty sequence`() {
+        val expected = emptyList<Pair<Char, Int>>()
+        val actual = emptyList<Char>().product(listOf(1, 2)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of iterable with empty iterable returns empty sequence`() {
+        val expected = emptyList<Pair<Char, Int>>()
+        val actual = "AB".toList().product(emptyList<Int>()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 2 iterables pairs a null element`() {
+        val expected = listOf(
+            null to 1,
+            'A' to 1,
+        )
+
+        val actual = listOf(null, 'A').product(listOf(1)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 2 iterables starts from the first pair on every iteration`() {
+        val products = "AB".toList().product(listOf(1, 2))
+
+        val expected = listOf(
+            listOf('A' to 1, 'A' to 2),
+            listOf('A' to 1, 'A' to 2),
+        )
+
+        val actual = List(2) { products.take(2).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 2 iterables returns elements when hasNext is not called`() {
+        val iterator = "AB".toList().product(listOf(1, 2)).iterator()
+
+        val expected = listOf('A' to 1, 'A' to 2, 'B' to 1, 'B' to 2)
+        val actual = List(4) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of iterable with empty iterable throws when next is called`() {
+        val iterator = "AB".toList().product(emptyList<Int>()).iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            iterator.next()
+        }
+    }
+
+    @Test
+    fun `product of 3 iterables returns triples in order`() {
+        val expected = listOf(
+            Triple('A', 1, 'x'),
+            Triple('A', 1, 'y'),
+            Triple('A', 2, 'x'),
+            Triple('A', 2, 'y'),
+            Triple('B', 1, 'x'),
+            Triple('B', 1, 'y'),
+            Triple('B', 2, 'x'),
+            Triple('B', 2, 'y'),
+        )
+
+        val actual = "AB".toList().product(listOf(1, 2), "xy".toList()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of empty iterable with 2 iterables returns empty sequence`() {
+        val expected = emptyList<Triple<Char, Int, Char>>()
+        val actual = emptyList<Char>().product(listOf(1, 2), "xy".toList()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of iterable with empty first iterable returns empty sequence`() {
+        val expected = emptyList<Triple<Char, Int, Char>>()
+        val actual = "AB".toList().product(emptyList<Int>(), "xy".toList()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of iterable with empty second iterable returns empty sequence`() {
+        val expected = emptyList<Triple<Char, Int, Char>>()
+        val actual = "AB".toList().product(listOf(1, 2), emptyList<Char>()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 3 iterables starts from the first triple on every iteration`() {
+        val products = "AB".toList().product(listOf(1, 2), "xy".toList())
+
+        val expected = listOf(
+            listOf(Triple('A', 1, 'x'), Triple('A', 1, 'y'), Triple('A', 2, 'x')),
+            listOf(Triple('A', 1, 'x'), Triple('A', 1, 'y'), Triple('A', 2, 'x')),
+        )
+
+        val actual = List(2) { products.take(3).toList() }
         assertEquals(expected, actual)
     }
 }
