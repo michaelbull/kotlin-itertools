@@ -1,9 +1,9 @@
 [versions]
-kotlin = "2.3.20"
-versions-plugin = "0.53.0"
-maven-publish-plugin = "0.36.0"
+kotlin = "2.5.0"
+versions-plugin = "0.67.0"
+maven-publish-plugin = "0.37.0"
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
-versions = { id = "com.github.ben-manes.versions", version.ref = "versions-plugin" }
+versions = { id = "io.github.ben-manes.versions", version.ref = "versions-plugin" }
 maven-publish = { id = "com.vanniktech.maven.publish", version.ref = "maven-publish-plugin" }
