@@ -143,4 +143,17 @@ class DistinctPermutationsTest {
         val actual = "ABCD".toList().distinctPermutations().toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `distinct permutations starts from the first permutation on every iteration`() {
+        val permutations = "ABA".toList().distinctPermutations()
+
+        val expected = listOf(
+            listOf(listOf('A', 'A', 'B'), listOf('A', 'B', 'A')),
+            listOf(listOf('A', 'A', 'B'), listOf('A', 'B', 'A')),
+        )
+
+        val actual = List(2) { permutations.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }

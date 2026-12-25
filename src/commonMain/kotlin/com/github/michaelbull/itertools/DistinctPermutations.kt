@@ -39,14 +39,13 @@ public fun <T : Comparable<T>> List<T>.distinctPermutations(): Sequence<List<T>>
     return if (isEmpty()) {
         EmptyPermutation
     } else {
-        sequence {
+        Sequence {
             val elements = sorted().toMutableList()
 
-            yield(elements.toList())
-
-            while (advanceDistinctPermutation(elements)) {
-                yield(elements.toList())
-            }
+            advancingIterator(
+                advance = { advanceDistinctPermutation(elements) },
+                current = elements::toList,
+            )
         }
     }
 }
