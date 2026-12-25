@@ -29,14 +29,7 @@ package com.github.michaelbull.itertools
  * - Swift [cycled()](https://github.com/apple/swift-algorithms/blob/main/Guides/Cycle.md)
  */
 public fun <T> Iterable<T>.cycle(): Sequence<T> {
-    return sequence {
-        var iterator = this@cycle.iterator()
-
-        while (iterator.hasNext()) {
-            yieldAll(iterator)
-            iterator = this@cycle.iterator()
-        }
-    }
+    return Sequence { CycleIterator(this) }
 }
 
 /**
@@ -65,19 +58,65 @@ public fun <T> Iterable<T>.cycle(times: Int): Sequence<T> {
     return if (times <= 0) {
         emptySequence()
     } else {
-        sequence {
-            var remaining = times
+        Sequence { CycleIterator(LimitedIterable(this, times)) }
+    }
+}
 
-            while (remaining > 0) {
-                val iterator = this@cycle.iterator()
+/**
+ * Iterates over [iterable] again each time a pass over it ends, until a pass has no elements.
+ */
+private class CycleIterator<T>(private val iterable: Iterable<T>) : Iterator<T> {
 
-                if (iterator.hasNext()) {
-                    yieldAll(iterator)
-                    remaining--
-                } else {
-                    remaining = 0
-                }
+    private var pass: Iterator<T> = emptyList<T>().iterator()
+    private var ended = false
+
+    override fun hasNext(): Boolean {
+        return pass.hasNext() || startPass()
+    }
+
+    override fun next(): T {
+        return if (hasNext()) {
+            pass.next()
+        } else {
+            throw NoSuchElementException()
+        }
+    }
+
+    /**
+     * Starts the next pass over [iterable] and returns whether it has an element.
+     *
+     * A pass with no elements ends the iteration for good. That pass is not kept, because its [Iterator.hasNext] may
+     * return `true` again if [iterable] gains elements later.
+     */
+    private fun startPass(): Boolean {
+        return if (ended) {
+            false
+        } else {
+            pass = iterable.iterator()
+
+            if (pass.hasNext()) {
+                true
+            } else {
+                pass = emptyList<T>().iterator()
+                ended = true
+                false
             }
+        }
+    }
+}
+
+/**
+ * An [Iterable] that iterates over [iterable] the first [remaining] times it is iterated, and has no elements after
+ * that.
+ */
+private class LimitedIterable<T>(private val iterable: Iterable<T>, private var remaining: Int) : Iterable<T> {
+
+    override fun iterator(): Iterator<T> {
+        return if (remaining > 0) {
+            remaining--
+            iterable.iterator()
+        } else {
+            emptyList<T>().iterator()
         }
     }
 }

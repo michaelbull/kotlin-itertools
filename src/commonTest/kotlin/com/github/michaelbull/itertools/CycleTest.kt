@@ -2,6 +2,7 @@ package com.github.michaelbull.itertools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class CycleTest {
 
@@ -79,6 +80,37 @@ class CycleTest {
         val expected = listOf('A', 'B')
         val actual = source.cycle().toList()
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle stays ended when the iterable gains elements`() {
+        val source = mutableListOf<Char>()
+        val iterator = source.cycle().iterator()
+        val before = iterator.hasNext()
+        source += 'A'
+        val after = iterator.hasNext()
+
+        val expected = false to false
+        val actual = before to after
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle returns elements when hasNext is not called`() {
+        val iterator = "AB".toList().cycle().iterator()
+
+        val expected = listOf('A', 'B', 'A')
+        val actual = List(3) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle of empty iterable throws when next is called`() {
+        val iterator = emptyList<Int>().cycle().iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            iterator.next()
+        }
     }
 
     @Test
