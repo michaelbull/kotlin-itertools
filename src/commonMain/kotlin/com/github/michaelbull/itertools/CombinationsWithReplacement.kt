@@ -125,14 +125,13 @@ public inline fun <T, V> List<T>.combinationsWithReplacement(
     return if (isEmpty() && k > 0) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(k) { 0 }
 
-            yield(combination(indices, k))
-
-            while (advanceCombinationWithReplacement(indices, k - 1)) {
-                yield(combination(indices, k))
-            }
+            advancingIterator(
+                advance = { advanceCombinationWithReplacement(indices, k - 1) },
+                current = { combination(indices, k) },
+            )
         }
     }
 }

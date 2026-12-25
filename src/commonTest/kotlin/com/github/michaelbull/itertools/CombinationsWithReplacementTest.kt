@@ -215,4 +215,17 @@ class CombinationsWithReplacementTest {
         val actual = threeElements.combinationsWithReplacement(4).toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `combinationsWithReplacement starts from the first combination on every iteration`() {
+        val combinations = "AB".toList().combinationsWithReplacement(2)
+
+        val expected = listOf(
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+        )
+
+        val actual = List(2) { combinations.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
