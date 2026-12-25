@@ -99,4 +99,17 @@ class ProductTest {
 
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `product of lists starts from the first product on every iteration`() {
+        val products = listOf("AB".toList(), "AB".toList()).product()
+
+        val expected = listOf(
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+        )
+
+        val actual = List(2) { products.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }

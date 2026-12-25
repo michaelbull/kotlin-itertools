@@ -151,21 +151,20 @@ public fun <T> List<List<T>>.product(): Sequence<List<T>> {
     } else if (any(List<T>::isEmpty)) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(size) { 0 }
 
-            yield(product(indices))
-
-            while (advance(indices, indices.lastIndex)) {
-                yield(product(indices))
-            }
+            advancingIterator(
+                advance = { advance(indices, indices.lastIndex) },
+                current = { product(indices) },
+            )
         }
     }
 }
 
 private fun <T> List<List<T>>.product(indices: IntArray): List<T> {
-    return indices.mapIndexed { a, b ->
-        this[a][b]
+    return arrayBackedList(size) { index ->
+        this[index][indices[index]]
     }
 }
 
