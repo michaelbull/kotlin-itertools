@@ -76,6 +76,35 @@ class DerangementsTest {
     }
 
     @Test
+    fun `derangements of 3 elements with a repeated value returns 2 derangements`() {
+        val expected = listOf(
+            listOf('A', 'B', 'A'),
+            listOf('B', 'A', 'A'),
+        )
+
+        val actual = "AAB".toList().derangements().toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `derangements of 4 elements with 2 repeated values returns 9 derangements`() {
+        val expected = listOf(
+            listOf('A', 'A', 'B', 'B'),
+            listOf('A', 'B', 'B', 'A'),
+            listOf('A', 'B', 'A', 'B'),
+            listOf('B', 'A', 'B', 'A'),
+            listOf('B', 'B', 'A', 'A'),
+            listOf('B', 'B', 'A', 'A'),
+            listOf('B', 'A', 'A', 'B'),
+            listOf('B', 'B', 'A', 'A'),
+            listOf('B', 'B', 'A', 'A'),
+        )
+
+        val actual = "AABB".toList().derangements().toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `2 k derangements of 3 elements returns 3 derangements`() {
         val expected = listOf(
             listOf('B', 'A'),
@@ -100,6 +129,18 @@ class DerangementsTest {
         )
 
         val actual = "ABCD".toList().derangements(2).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `2 k derangements of 3 elements with a repeated value returns 3 derangements`() {
+        val expected = listOf(
+            listOf('A', 'A'),
+            listOf('A', 'B'),
+            listOf('B', 'A'),
+        )
+
+        val actual = "AAB".toList().derangements(2).toList()
         assertEquals(expected, actual)
     }
 

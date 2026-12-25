@@ -271,7 +271,7 @@ import com.github.michaelbull.itertools.triplePermutationsWithReplacement
 
 ### Derangements
 
-Returns a sequence that yields `k`-sized derangements of elements from this list. A derangement is a permutation where no element appears in its original position. Emitted in lexicographic order.
+Returns a sequence that yields `k`-sized derangements of elements from this list. A derangement is a permutation where no element appears in its original position. Elements are treated as unique based on their position, not their value. Emitted in lexicographic order.
 
 ```kotlin
 fun <T> List<T>.derangements(k: Int = size): Sequence<List<T>>

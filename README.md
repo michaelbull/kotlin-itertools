@@ -441,6 +441,9 @@ fun example3(): List<Triple<Char, Char, Char>> {
 Returns a sequence that yields `k`-sized derangements of elements from this list. A derangement is a permutation where
 no element appears in its original position.
 
+Elements are treated as unique based on their position, not their value, so equal elements may take each other's
+positions.
+
 The derangement tuples are emitted in lexicographic order according to the order of this list.
 
 ```kotlin
