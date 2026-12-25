@@ -83,16 +83,37 @@ public fun <T, C : MutableCollection<in T>> Iterable<T>.intersperseTo(destinatio
  * - Swift [interspersed(with:)](https://github.com/apple/swift-algorithms/blob/main/Guides/Intersperse.md)
  */
 public fun <T> Sequence<T>.intersperse(separator: T): Sequence<T> {
-    return sequence {
-        val iterator = this@intersperse.iterator()
+    return Sequence { IntersperseIterator(iterator(), separator) }
+}
 
-        if (iterator.hasNext()) {
-            yield(iterator.next())
+/**
+ * Iterates over [iterator], returning [separator] between each of its elements and the one that follows it.
+ */
+private class IntersperseIterator<T>(
+    private val iterator: Iterator<T>,
+    private val separator: T,
+) : Iterator<T> {
 
-            while (iterator.hasNext()) {
-                yield(separator)
-                yield(iterator.next())
+    /**
+     * Whether the next element is [separator], which it is after each element of [iterator] that has another after it.
+     */
+    private var separate = false
+
+    override fun hasNext(): Boolean {
+        return iterator.hasNext()
+    }
+
+    override fun next(): T {
+        return if (hasNext()) {
+            if (separate) {
+                separate = false
+                separator
+            } else {
+                separate = true
+                iterator.next()
             }
+        } else {
+            throw NoSuchElementException()
         }
     }
 }

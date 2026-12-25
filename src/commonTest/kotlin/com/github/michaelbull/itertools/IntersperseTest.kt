@@ -2,6 +2,7 @@ package com.github.michaelbull.itertools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class IntersperseTest {
 
@@ -68,5 +69,36 @@ class IntersperseTest {
         val expected = listOf('X')
         val actual = emptyList<Char>().intersperseTo(destination, '-')
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `intersperse on sequence starts from the first element on every iteration`() {
+        val interspersed = sequenceOf('A', 'B', 'C').intersperse('-')
+
+        val expected = listOf(
+            listOf('A', '-'),
+            listOf('A', '-'),
+        )
+
+        val actual = List(2) { interspersed.take(2).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `intersperse on sequence returns elements when hasNext is not called`() {
+        val iterator = sequenceOf('A', 'B').intersperse('-').iterator()
+
+        val expected = listOf('A', '-', 'B')
+        val actual = List(3) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `intersperse on sequence throws when next is called after the last element`() {
+        val iterator = sequenceOf('A').intersperse('-').iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            List(2) { iterator.next() }
+        }
     }
 }
