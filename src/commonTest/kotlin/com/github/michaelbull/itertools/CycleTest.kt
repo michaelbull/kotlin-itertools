@@ -48,6 +48,40 @@ class CycleTest {
     }
 
     @Test
+    fun `cycle starts from the first element on every iteration`() {
+        val cycled = "ABC".toList().cycle()
+
+        val expected = listOf(
+            listOf('A', 'B'),
+            listOf('A', 'B'),
+        )
+
+        val actual = List(2) { cycled.take(2).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle does not read the iterable until iterated`() {
+        val source = mutableListOf<Char>()
+        val cycled = source.cycle()
+        source += "AB".toList()
+
+        val expected = listOf('A', 'B', 'A')
+        val actual = cycled.take(3).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle ends when a later pass over the iterable is empty`() {
+        val passes = ArrayDeque(listOf("AB".toList(), emptyList()))
+        val source = Iterable { passes.removeFirst().iterator() }
+
+        val expected = listOf('A', 'B')
+        val actual = source.cycle().toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `cycle times 0 returns empty sequence`() {
         val expected = emptyList<Char>()
         val actual = "ABC".toList().cycle(times = 0).toList()
@@ -86,6 +120,50 @@ class CycleTest {
     fun `cycle times on single element repeats element`() {
         val expected = listOf('A', 'A', 'A')
         val actual = "A".toList().cycle(times = 3).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle times starts from the first element on every iteration`() {
+        val cycled = "AB".toList().cycle(times = 2)
+
+        val expected = listOf(
+            listOf('A', 'B', 'A', 'B'),
+            listOf('A', 'B', 'A', 'B'),
+        )
+
+        val actual = List(2) { cycled.toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle times does not read the iterable until iterated`() {
+        val source = mutableListOf<Char>()
+        val cycled = source.cycle(times = 2)
+        source += "AB".toList()
+
+        val expected = listOf('A', 'B', 'A', 'B')
+        val actual = cycled.toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle times 2 iterates the iterable twice`() {
+        val passes = ArrayDeque(listOf("AB".toList(), "CD".toList()))
+        val source = Iterable { passes.removeFirst().iterator() }
+
+        val expected = listOf('A', 'B', 'C', 'D')
+        val actual = source.cycle(times = 2).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `cycle times ends when a later pass over the iterable is empty`() {
+        val passes = ArrayDeque(listOf("AB".toList(), emptyList()))
+        val source = Iterable { passes.removeFirst().iterator() }
+
+        val expected = listOf('A', 'B')
+        val actual = source.cycle(times = 3).toList()
         assertEquals(expected, actual)
     }
 }

@@ -4,7 +4,8 @@ package com.github.michaelbull.itertools
  * Returns a [Sequence] that yields elements from this iterable repeatedly, cycling back to the start after reaching
  * the end.
  *
- * The returned sequence is infinite. An empty iterable yields an empty sequence.
+ * The returned sequence is infinite. If a pass over this iterable yields no elements, the sequence ends, so an empty
+ * iterable yields an empty sequence.
  *
  * ```
  * "ABC".toList()
@@ -28,17 +29,12 @@ package com.github.michaelbull.itertools
  * - Swift [cycled()](https://github.com/apple/swift-algorithms/blob/main/Guides/Cycle.md)
  */
 public fun <T> Iterable<T>.cycle(): Sequence<T> {
-    val first = iterator()
+    return sequence {
+        var iterator = this@cycle.iterator()
 
-    return if (!first.hasNext()) {
-        emptySequence()
-    } else {
-        sequence {
-            yieldAll(first)
-
-            while (true) {
-                yieldAll(this@cycle.iterator())
-            }
+        while (iterator.hasNext()) {
+            yieldAll(iterator)
+            iterator = this@cycle.iterator()
         }
     }
 }
@@ -47,7 +43,8 @@ public fun <T> Iterable<T>.cycle(): Sequence<T> {
  * Returns a [Sequence] that yields elements from this iterable repeatedly for the specified number of [times],
  * cycling back to the start after reaching the end.
  *
- * An empty iterable or a [times] value of zero or less yields an empty sequence.
+ * A [times] value of zero or less yields an empty sequence. If a pass over this iterable yields no elements, the
+ * sequence ends, so an empty iterable yields an empty sequence.
  *
  * ```
  * "ABC".toList()
@@ -65,16 +62,17 @@ public fun <T> Iterable<T>.cycle(): Sequence<T> {
  * - Swift [cycled(times:)](https://github.com/apple/swift-algorithms/blob/main/Guides/Cycle.md)
  */
 public fun <T> Iterable<T>.cycle(times: Int): Sequence<T> {
-    val first = iterator()
+    return sequence {
+        var remaining = times
 
-    return if (times <= 0 || !first.hasNext()) {
-        emptySequence()
-    } else {
-        sequence {
-            yieldAll(first)
+        while (remaining > 0) {
+            val iterator = this@cycle.iterator()
 
-            repeat(times - 1) {
-                yieldAll(this@cycle.iterator())
+            if (iterator.hasNext()) {
+                yieldAll(iterator)
+                remaining--
+            } else {
+                remaining = 0
             }
         }
     }
