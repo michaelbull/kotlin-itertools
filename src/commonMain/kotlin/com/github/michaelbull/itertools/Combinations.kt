@@ -116,7 +116,7 @@ public fun <T> List<T>.tripleCombinations(): Sequence<Triple<T, T, T>> {
 public fun <T> List<T>.combination(indices: IntArray, k: Int): List<T> {
     require(k > 0) { "k must be positive, but was $k" }
 
-    return List(k) { index ->
+    return arrayBackedList(k) { index ->
         get(indices[index])
     }
 }

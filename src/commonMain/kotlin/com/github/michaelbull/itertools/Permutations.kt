@@ -114,7 +114,7 @@ public fun <T> List<T>.triplePermutations(): Sequence<Triple<T, T, T>> {
 public fun <T> List<T>.permutation(indices: IntArray, k: Int): List<T> {
     require(k > 0) { "k must be positive, but was $k" }
 
-    return List(k) { index ->
+    return arrayBackedList(k) { index ->
         get(indices[index])
     }
 }
