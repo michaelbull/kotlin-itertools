@@ -44,14 +44,17 @@ public fun <T> List<T>.derangements(k: Int = size): Sequence<List<T>> {
     } else if (size < k) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(k) { UNASSIGNED }
             val used = BooleanArray(size)
-            var found = advanceDerangement(indices, used, position = 0)
 
-            while (found) {
-                yield(permutation(indices, k))
-                found = advanceDerangement(indices, used, position = k - 1)
+            if (advanceDerangement(indices, used, position = 0)) {
+                advancingIterator(
+                    advance = { advanceDerangement(indices, used, position = k - 1) },
+                    current = { permutation(indices, k) },
+                )
+            } else {
+                emptyList<List<T>>().iterator()
             }
         }
     }

@@ -150,4 +150,17 @@ class DerangementsTest {
         val actual = "AB".toList().derangements(3).toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `derangements starts from the first derangement on every iteration`() {
+        val derangements = "ABC".toList().derangements()
+
+        val expected = listOf(
+            listOf(listOf('B', 'C', 'A'), listOf('C', 'A', 'B')),
+            listOf(listOf('B', 'C', 'A'), listOf('C', 'A', 'B')),
+        )
+
+        val actual = List(2) { derangements.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
