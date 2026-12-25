@@ -180,15 +180,14 @@ public inline fun <T, V> List<T>.permutations(
     return if (size < k) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(size) { it }
             val cycles = IntArray(k) { size - it }
 
-            yield(permutation(indices, k))
-
-            while (advancePermutation(indices, k - 1, cycles)) {
-                yield(permutation(indices, k))
-            }
+            advancingIterator(
+                advance = { advancePermutation(indices, k - 1, cycles) },
+                current = { permutation(indices, k) },
+            )
         }
     }
 }

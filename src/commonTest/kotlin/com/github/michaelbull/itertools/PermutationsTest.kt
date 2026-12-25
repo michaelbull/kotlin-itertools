@@ -304,4 +304,17 @@ class PermutationsTest {
         val actual = fourElements.permutations(5).toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `permutations starts from the first permutation on every iteration`() {
+        val permutations = "ABC".toList().permutations(2)
+
+        val expected = listOf(
+            listOf(listOf('A', 'B'), listOf('A', 'C')),
+            listOf(listOf('A', 'B'), listOf('A', 'C')),
+        )
+
+        val actual = List(2) { permutations.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
