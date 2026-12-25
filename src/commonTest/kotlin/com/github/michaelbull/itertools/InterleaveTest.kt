@@ -2,6 +2,7 @@ package com.github.michaelbull.itertools
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class InterleaveTest {
 
@@ -117,5 +118,64 @@ class InterleaveTest {
         val expected = listOf(0, 1, 2, 3, 4, 5)
         val actual = listOf(1, 3, 5).interleaveLongestTo(destination, listOf(2, 4))
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences of equal length`() {
+        val expected = listOf(1, 2, 3, 4, 5, 6)
+        val actual = sequenceOf(1, 3, 5).interleave(sequenceOf(2, 4, 6)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences with first shorter stops at first`() {
+        val expected = listOf(1, 2)
+        val actual = sequenceOf(1).interleave(sequenceOf(2, 4, 6)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences with empty first returns empty`() {
+        val expected = emptyList<Int>()
+        val actual = emptySequence<Int>().interleave(sequenceOf(1, 2)).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences with empty second returns empty`() {
+        val expected = emptyList<Int>()
+        val actual = sequenceOf(1, 2).interleave(emptySequence()).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences starts from the first element on every iteration`() {
+        val interleaved = sequenceOf(1, 3).interleave(sequenceOf(2, 4))
+
+        val expected = listOf(
+            listOf(1, 2, 3),
+            listOf(1, 2, 3),
+        )
+
+        val actual = List(2) { interleaved.take(3).toList() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences returns elements when hasNext is not called`() {
+        val iterator = sequenceOf(1, 3).interleave(sequenceOf(2, 4)).iterator()
+
+        val expected = listOf(1, 2, 3, 4)
+        val actual = List(4) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `interleave sequences with empty second throws when next is called`() {
+        val iterator = sequenceOf(1, 2).interleave(emptySequence()).iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            iterator.next()
+        }
     }
 }

@@ -88,13 +88,37 @@ public fun <T, C : MutableCollection<in T>> Iterable<T>.interleaveTo(destination
  * - Swift [interleave](https://github.com/apple/swift-algorithms/blob/main/Guides/Interleave.md)
  */
 public fun <T> Sequence<T>.interleave(other: Sequence<T>): Sequence<T> {
-    return sequence {
-        val a = this@interleave.iterator()
-        val b = other.iterator()
+    return Sequence { InterleaveIterator(iterator(), other.iterator()) }
+}
 
-        while (a.hasNext() && b.hasNext()) {
-            yield(a.next())
-            yield(b.next())
+/**
+ * Iterates over [first] and [second] in turn, starting with [first], while both have an element.
+ */
+private class InterleaveIterator<T>(
+    private val first: Iterator<T>,
+    private val second: Iterator<T>,
+) : Iterator<T> {
+
+    /**
+     * Whether an element of [first] has been returned and the element of [second] that follows it has not.
+     */
+    private var owed = false
+
+    override fun hasNext(): Boolean {
+        return owed || (first.hasNext() && second.hasNext())
+    }
+
+    override fun next(): T {
+        return if (hasNext()) {
+            if (owed) {
+                owed = false
+                second.next()
+            } else {
+                owed = true
+                first.next()
+            }
+        } else {
+            throw NoSuchElementException()
         }
     }
 }
