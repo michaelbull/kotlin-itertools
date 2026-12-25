@@ -117,14 +117,13 @@ public inline fun <T, V> List<T>.permutationsWithReplacement(
     return if (isEmpty() && k > 0) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(k) { 0 }
 
-            yield(permutation(indices, k))
-
-            while (advancePermutationWithReplacement(indices, k - 1)) {
-                yield(permutation(indices, k))
-            }
+            advancingIterator(
+                advance = { advancePermutationWithReplacement(indices, k - 1) },
+                current = { permutation(indices, k) },
+            )
         }
     }
 }

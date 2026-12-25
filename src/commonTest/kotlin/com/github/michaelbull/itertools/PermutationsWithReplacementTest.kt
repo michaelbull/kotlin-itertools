@@ -233,4 +233,17 @@ class PermutationsWithReplacementTest {
         val actual = twoElements.permutationsWithReplacement(3).toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `permutationsWithReplacement starts from the first permutation on every iteration`() {
+        val permutations = "AB".toList().permutationsWithReplacement(2)
+
+        val expected = listOf(
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+            listOf(listOf('A', 'A'), listOf('A', 'B')),
+        )
+
+        val actual = List(2) { permutations.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
