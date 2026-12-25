@@ -184,14 +184,13 @@ public inline fun <T, V> List<T>.combinations(
     return if (size < k) {
         emptySequence()
     } else {
-        sequence {
+        Sequence {
             val indices = IntArray(k) { it }
 
-            yield(combination(indices, k))
-
-            while (advanceCombination(indices, k - 1, k)) {
-                yield(combination(indices, k))
-            }
+            advancingIterator(
+                advance = { advanceCombination(indices, k - 1, k) },
+                current = { combination(indices, k) },
+            )
         }
     }
 }

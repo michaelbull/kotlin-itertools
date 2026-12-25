@@ -237,4 +237,17 @@ class CombinationsTest {
         val actual = fourElements.combinations(5).toList()
         assertEquals(expected, actual)
     }
+
+    @Test
+    fun `combinations starts from the first combination on every iteration`() {
+        val combinations = "ABC".toList().combinations(2)
+
+        val expected = listOf(
+            listOf(listOf('A', 'B'), listOf('A', 'C')),
+            listOf(listOf('A', 'B'), listOf('A', 'C')),
+        )
+
+        val actual = List(2) { combinations.take(2).toList() }
+        assertEquals(expected, actual)
+    }
 }
