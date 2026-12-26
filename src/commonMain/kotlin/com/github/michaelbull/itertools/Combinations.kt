@@ -185,13 +185,32 @@ public inline fun <T, V> List<T>.combinations(
         emptySequence()
     } else {
         Sequence {
-            val indices = IntArray(k) { it }
-
-            advancingIterator(
-                advance = { advanceCombination(indices, k - 1, k) },
-                current = { combination(indices, k) },
-            )
+            CombinationIterator(this, k) { indices ->
+                combination(indices, k)
+            }
         }
+    }
+}
+
+/**
+ * Iterates over the [k]-sized combinations of [list] in lexicographic order, and returns the [combination] of the
+ * indices of each.
+ */
+@PublishedApi
+internal class CombinationIterator<T, V>(
+    private val list: List<T>,
+    private val k: Int,
+    private val combination: (indices: IntArray) -> V,
+) : AdvancingIterator<V>() {
+
+    private val indices = IntArray(k) { it }
+
+    override fun advance(): Boolean {
+        return list.advanceCombination(indices, k - 1, k)
+    }
+
+    override fun current(): V {
+        return combination(indices)
     }
 }
 

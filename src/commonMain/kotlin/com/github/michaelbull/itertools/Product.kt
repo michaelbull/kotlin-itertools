@@ -137,14 +137,7 @@ public fun <T> List<List<T>>.product(): Sequence<List<T>> {
     } else if (any(List<T>::isEmpty)) {
         emptySequence()
     } else {
-        Sequence {
-            val indices = IntArray(size) { 0 }
-
-            advancingIterator(
-                advance = { advance(indices, indices.lastIndex) },
-                current = { product(indices) },
-            )
-        }
+        Sequence { ListProductIterator(this) }
     }
 }
 
@@ -269,6 +262,22 @@ private class TripleProductIterator<A, B, C>(
         } else {
             false
         }
+    }
+}
+
+/**
+ * Iterates over the products of [lists] in lexicographic order.
+ */
+private class ListProductIterator<T>(private val lists: List<List<T>>) : AdvancingIterator<List<T>>() {
+
+    private val indices = IntArray(lists.size) { 0 }
+
+    override fun advance(): Boolean {
+        return lists.advance(indices, indices.lastIndex)
+    }
+
+    override fun current(): List<T> {
+        return lists.product(indices)
     }
 }
 

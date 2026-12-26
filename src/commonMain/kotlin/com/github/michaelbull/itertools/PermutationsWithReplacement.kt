@@ -118,13 +118,32 @@ public inline fun <T, V> List<T>.permutationsWithReplacement(
         emptySequence()
     } else {
         Sequence {
-            val indices = IntArray(k) { 0 }
-
-            advancingIterator(
-                advance = { advancePermutationWithReplacement(indices, k - 1) },
-                current = { permutation(indices, k) },
-            )
+            PermutationWithReplacementIterator(this, k) { indices ->
+                permutation(indices, k)
+            }
         }
+    }
+}
+
+/**
+ * Iterates over the [k]-sized permutations of [list] that may repeat an element, in lexicographic order, and returns
+ * the [permutation] of the indices of each.
+ */
+@PublishedApi
+internal class PermutationWithReplacementIterator<T, V>(
+    private val list: List<T>,
+    private val k: Int,
+    private val permutation: (indices: IntArray) -> V,
+) : AdvancingIterator<V>() {
+
+    private val indices = IntArray(k) { 0 }
+
+    override fun advance(): Boolean {
+        return list.advancePermutationWithReplacement(indices, k - 1)
+    }
+
+    override fun current(): V {
+        return permutation(indices)
     }
 }
 

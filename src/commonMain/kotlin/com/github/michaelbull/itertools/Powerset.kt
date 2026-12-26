@@ -28,15 +28,25 @@ public fun <T> List<T>.powerset(): Sequence<List<T>> {
     return if (isEmpty()) {
         EmptyCombination
     } else {
-        Sequence {
-            val indices = IntArray(size)
-            var k = 0
+        Sequence { PowersetIterator(this) }
+    }
+}
 
-            advancingIterator(
-                advance = { advanceCombination(indices, k - 1, k) || indices.startCombination(++k) },
-                current = { subset(indices, k) },
-            )
-        }
+/**
+ * Iterates over the subsets of [list] from the empty subset to the whole list. Subsets of the same size are in
+ * lexicographic order.
+ */
+private class PowersetIterator<T>(private val list: List<T>) : AdvancingIterator<List<T>>() {
+
+    private val indices = IntArray(list.size)
+    private var k = 0
+
+    override fun advance(): Boolean {
+        return list.advanceCombination(indices, k - 1, k) || indices.startCombination(++k)
+    }
+
+    override fun current(): List<T> {
+        return list.subset(indices, k)
     }
 }
 

@@ -39,14 +39,23 @@ public fun <T : Comparable<T>> List<T>.distinctPermutations(): Sequence<List<T>>
     return if (isEmpty()) {
         EmptyPermutation
     } else {
-        Sequence {
-            val elements = sorted().toMutableList()
+        Sequence { DistinctPermutationIterator(this) }
+    }
+}
 
-            advancingIterator(
-                advance = { advanceDistinctPermutation(elements) },
-                current = elements::toList,
-            )
-        }
+/**
+ * Iterates over the distinct permutations of [list] in lexicographic order.
+ */
+private class DistinctPermutationIterator<T : Comparable<T>>(list: List<T>) : AdvancingIterator<List<T>>() {
+
+    private val elements = list.sorted().toMutableList()
+
+    override fun advance(): Boolean {
+        return advanceDistinctPermutation(elements)
+    }
+
+    override fun current(): List<T> {
+        return elements.toList()
     }
 }
 

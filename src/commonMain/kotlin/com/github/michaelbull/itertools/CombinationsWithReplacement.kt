@@ -126,13 +126,32 @@ public inline fun <T, V> List<T>.combinationsWithReplacement(
         emptySequence()
     } else {
         Sequence {
-            val indices = IntArray(k) { 0 }
-
-            advancingIterator(
-                advance = { advanceCombinationWithReplacement(indices, k - 1) },
-                current = { combination(indices, k) },
-            )
+            CombinationWithReplacementIterator(this, k) { indices ->
+                combination(indices, k)
+            }
         }
+    }
+}
+
+/**
+ * Iterates over the [k]-sized combinations of [list] that may repeat an element, in lexicographic order, and returns
+ * the [combination] of the indices of each.
+ */
+@PublishedApi
+internal class CombinationWithReplacementIterator<T, V>(
+    private val list: List<T>,
+    private val k: Int,
+    private val combination: (indices: IntArray) -> V,
+) : AdvancingIterator<V>() {
+
+    private val indices = IntArray(k) { 0 }
+
+    override fun advance(): Boolean {
+        return list.advanceCombinationWithReplacement(indices, k - 1)
+    }
+
+    override fun current(): V {
+        return combination(indices)
     }
 }
 

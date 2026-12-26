@@ -49,14 +49,29 @@ public fun <T> List<T>.derangements(k: Int = size): Sequence<List<T>> {
             val used = BooleanArray(size)
 
             if (advanceDerangement(indices, used, position = 0)) {
-                advancingIterator(
-                    advance = { advanceDerangement(indices, used, position = k - 1) },
-                    current = { permutation(indices, k) },
-                )
+                DerangementIterator(this, indices, used)
             } else {
                 emptyList<List<T>>().iterator()
             }
         }
+    }
+}
+
+/**
+ * Iterates over the derangements of [list] in lexicographic order, from the one that [indices] and [used] hold.
+ */
+private class DerangementIterator<T>(
+    private val list: List<T>,
+    private val indices: IntArray,
+    private val used: BooleanArray,
+) : AdvancingIterator<List<T>>() {
+
+    override fun advance(): Boolean {
+        return advanceDerangement(indices, used, position = indices.lastIndex)
+    }
+
+    override fun current(): List<T> {
+        return list.permutation(indices, indices.size)
     }
 }
 

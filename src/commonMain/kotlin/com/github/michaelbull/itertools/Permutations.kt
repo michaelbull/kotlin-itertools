@@ -181,14 +181,33 @@ public inline fun <T, V> List<T>.permutations(
         emptySequence()
     } else {
         Sequence {
-            val indices = IntArray(size) { it }
-            val cycles = IntArray(k) { size - it }
-
-            advancingIterator(
-                advance = { advancePermutation(indices, k - 1, cycles) },
-                current = { permutation(indices, k) },
-            )
+            PermutationIterator(this, k) { indices ->
+                permutation(indices, k)
+            }
         }
+    }
+}
+
+/**
+ * Iterates over the [k]-sized permutations of [list] in lexicographic order, and returns the [permutation] of the
+ * indices of each.
+ */
+@PublishedApi
+internal class PermutationIterator<T, V>(
+    private val list: List<T>,
+    private val k: Int,
+    private val permutation: (indices: IntArray) -> V,
+) : AdvancingIterator<V>() {
+
+    private val indices = IntArray(list.size) { it }
+    private val cycles = IntArray(k) { list.size - it }
+
+    override fun advance(): Boolean {
+        return list.advancePermutation(indices, k - 1, cycles)
+    }
+
+    override fun current(): V {
+        return permutation(indices)
     }
 }
 
