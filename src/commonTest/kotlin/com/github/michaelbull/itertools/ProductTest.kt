@@ -224,6 +224,19 @@ class ProductTest {
     }
 
     @Test
+    fun `product of 3 iterables triples a null element`() {
+        val expected = listOf(
+            Triple(null, null, 'x'),
+            Triple(null, 1, 'x'),
+            Triple('A', null, 'x'),
+            Triple('A', 1, 'x'),
+        )
+
+        val actual = listOf(null, 'A').product(listOf(null, 1), listOf('x')).toList()
+        assertEquals(expected, actual)
+    }
+
+    @Test
     fun `product of 3 iterables starts from the first triple on every iteration`() {
         val products = "AB".toList().product(listOf(1, 2), "xy".toList())
 
@@ -234,5 +247,23 @@ class ProductTest {
 
         val actual = List(2) { products.take(3).toList() }
         assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of 3 iterables returns elements when hasNext is not called`() {
+        val iterator = "AB".toList().product(listOf(1, 2), listOf('x')).iterator()
+
+        val expected = listOf(Triple('A', 1, 'x'), Triple('A', 2, 'x'), Triple('B', 1, 'x'), Triple('B', 2, 'x'))
+        val actual = List(4) { iterator.next() }
+        assertEquals(expected, actual)
+    }
+
+    @Test
+    fun `product of iterable with empty second iterable throws when next is called`() {
+        val iterator = "AB".toList().product(listOf(1, 2), emptyList<Char>()).iterator()
+
+        assertFailsWith<NoSuchElementException> {
+            iterator.next()
+        }
     }
 }
